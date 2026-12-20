@@ -1,0 +1,442 @@
+<!doctype html>
+<html lang="ru" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Alter — инструменты для анализа APK на Android</title>
+  <meta name="description" content="Инструменты Alter для Android. Дамп DEX без root и с root, дампер IL2CPP, внедрение нативных дамперов, менеджер регулярных выражений и Smali in Regex.">
+  <meta name="theme-color" content="#08080c">
+  <link rel="icon" type="image/png" href="assets/favicon.png">
+  <link rel="apple-touch-icon" href="assets/icon-192.png">
+  <link rel="canonical" href="https://vanth34.github.io/Alter/">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Alter — Android toolkit">
+  <meta property="og:description" content="DEX dumpers, IL2CPP Dumper, native dumper injection, Regex Manager and Smali in Regex on Android.">
+  <meta property="og:image" content="https://vanth34.github.io/Alter/assets/og.jpg">
+  <meta property="og:url" content="https://vanth34.github.io/Alter/">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="preload" href="assets/wings.webp" as="image">
+  <script>
+    (() => {
+      const root = document.documentElement;
+      root.classList.add('js');
+      let lang = /^ru/i.test(navigator.language) ? 'ru' : 'en';
+      try {
+        const saved = localStorage.getItem('alter-lang');
+        if (saved === 'en' || saved === 'ru') lang = saved;
+        if (localStorage.getItem('alter-theme') === 'light') root.dataset.theme = 'light';
+      } catch {}
+      root.lang = lang;
+    })();
+  </script>
+  <link rel="stylesheet" href="styles.css">
+  <script src="main.js" defer></script>
+  <script src="field.js" defer></script>
+  <script src="motion.js" defer></script>
+</head>
+<body id="top">
+  <svg width="0" height="0" aria-hidden="true" class="icons" xmlns="http://www.w3.org/2000/svg">
+    <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/></symbol>
+    <symbol id="i-external" viewBox="0 0 24 24"><path d="M6 18 18 6M6 6h12v12"/></symbol>
+    <symbol id="i-down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+    <symbol id="i-left" viewBox="0 0 24 24"><path d="M20 12H4m7-7-7 7 7 7"/></symbol>
+    <symbol id="i-right" viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></symbol>
+    <symbol id="i-up" viewBox="0 0 24 24"><path d="M12 20V4m-7 7 7-7 7 7"/></symbol>
+    <symbol id="i-sun" viewBox="0 0 24 24"><path d="M12 2v2m0 16v2M2 12h2m16 0h2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42M17 12a5 5 0 1 1-10 0 5 5 0 1 1 10 0"/></symbol>
+    <symbol id="i-moon" viewBox="0 0 24 24"><path d="M21 13A9 9 0 1 1 11 3a7 7 0 0 0 10 10Z"/></symbol>
+    <symbol id="i-world" viewBox="0 0 24 24"><path d="M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0M2 12h20m-10 10c6-6 6-14 0-20-6 6-6 14 0 20Z"/></symbol>
+    <symbol id="i-cpu" viewBox="0 0 24 24"><path d="M7 5h10q2 0 2 2v10q0 2-2 2H7q-2 0-2-2V7q0-2 2-2ZM9 9h6v6H9ZM9 2v3m6-3v3M9 19v3m6-3v3M2 9h3m-3 6h3M19 9h3m-3 6h3"/></symbol>
+    <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 2 4 5v6q0 7 8 11 8-4 8-11V5L12 2ZM8.5 11.8l2.4 2.4 4.8-4.8"/></symbol>
+    <symbol id="i-box" viewBox="0 0 24 24"><path d="M12 2 3 7v10l9 5 9-5V7L12 2ZM3 7l9 5 9-5M12 12v10m-5-17.2 9 5"/></symbol>
+    <symbol id="i-layers" viewBox="0 0 24 24"><path d="M12 2 2 7.5 12 13 22 7.5 12 2ZM2 12l10 5.5L22 12M2 16.5 12 22l10-5.5"/></symbol>
+    <symbol id="i-braces" viewBox="0 0 24 24"><path d="M8 3H7a2 2 0 0 0-2 2v4q0 3-3 3 3 0 3 3v4a2 2 0 0 0 2 2h1m8-18h1a2 2 0 0 1 2 2v4q0 3 3 3-3 0-3 3v4a2 2 0 0 1-2 2h-1"/></symbol>
+    <symbol id="i-code" viewBox="0 0 24 24"><path d="m7.5 6-6 6 6 6M16.5 6l6 6-6 6M14 3l-4 18"/></symbol>
+    <symbol id="i-file" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16q0 2 2 2h12q2 0 2-2V8ZM14 2v6h6M8 16h6M8 12h8"/></symbol>
+    <symbol id="i-folder" viewBox="0 0 24 24"><path d="M3 5q0-1 1-1h5l3 3h8q1 0 1 1v10q0 2-2 2H5q-2 0-2-2ZM3 10h18"/></symbol>
+    <symbol id="i-regex" viewBox="0 0 24 24"><path d="M14 3v12M9 6l10 6M19 6 9 12M7 18a1 1 0 1 0-2 0 1 1 0 1 0 2 0"/></symbol>
+    <symbol id="i-dialog" viewBox="0 0 24 24"><path d="M5 4h14q2 0 2 2v12q0 2-2 2H5q-2 0-2-2V6q0-2 2-2ZM7 9h10M7 13h5m2 3h3"/></symbol>
+    <symbol id="i-palette" viewBox="0 0 24 24"><path d="M12 2a10 10 0 0 0 0 20c1.8 0 2.5-1.6 1.5-3-1.4-2.2.5-4 2.6-4H18a4 4 0 0 0 4-4c0-5-4.5-9-10-9ZM7 12h.2M10 7.5h.2M15 7.5h.2M18 11h.2"/></symbol>
+    <symbol id="i-copy" viewBox="0 0 24 24"><path d="M10 8h9q2 0 2 2v9q0 2-2 2h-9q-2 0-2-2v-9q0-2 2-2ZM15 5q0-2-2-2H5q-2 0-2 2v8q0 2 2 2"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="m4 12 5 5L20 6"/></symbol>
+    <symbol id="i-reset" viewBox="0 0 24 24"><path d="M4 4v6h6M4 10a8 8 0 1 1 1 7"/></symbol>
+    <symbol id="i-expand" viewBox="0 0 24 24"><path d="M4 9V4h5m6 0h5v5M4 15v5h5m6 0h5v-5"/></symbol>
+    <symbol id="i-menu" viewBox="0 0 24 24"><path d="M3 8h18M3 16h18"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path d="m5 5 14 14m0-14L5 19"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M4 12h16m-8-8v16"/></symbol>
+    <symbol id="i-terminal" viewBox="0 0 24 24"><path d="M4 5l7 7-7 7m9-1h7"/></symbol>
+    <symbol id="i-bolt" viewBox="0 0 24 24"><path d="M13.5 2 4 14h7L10 22l10-13h-7Z"/></symbol>
+    <symbol id="i-android" viewBox="0 0 24 24"><path d="m6.5 8-2-3m13 3 2-3"/><path fill="currentColor" stroke="none" fill-rule="evenodd" d="M.6 18a11.4 11.4 0 0 1 22.8 0ZM6 13.5a1 1 0 1 0 2 0 1 1 0 0 0-2 0m10 0a1 1 0 1 0 2 0 1 1 0 0 0-2 0"/></symbol>
+    <symbol id="i-github" viewBox="0 0 16 16" stroke="none" fill="currentColor"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></symbol>
+    <symbol id="i-tg" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M21.98 3.92c-.3-.28-.97-.32-1.6-.08L2.29 10.83c-1.23.48-1.21 1.15-.21 1.46l4.64 1.45 10.75-6.78c.51-.3.96-.13.59.19l-8.71 7.87-.34 4.77c.5 0 .71-.22.97-.48l2.27-2.21 4.72 3.48c.87.49 1.5.24 1.72-.8l3.49-14.26c.14-.73.08-1.23-.2-1.6Z"/></symbol>
+    <symbol id="i-brand" viewBox="11 7 118 80"><path id="signature-line" d="M17.5 82.4 L68.6 12.3 C63 34 58 54 56.6 74 C55.5 63 26 54.3 19.8 57.8 M72.5 58 C83 55 102 17 89.2 21 C78.4 24.7 64.5 74 77 74.4 C87 75 97.9 51.3 103.5 36.3 C99.4 48.8 87.6 76.1 100.2 74.9 C107 74.3 114.3 65 119.4 60.3 M90.5 49 L123.5 45" fill="none" stroke="currentColor" stroke-width="2.85" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-play" viewBox="0 0 24 24"><path d="M7 4.7v14.6q0 1.2 1 .6l12-7.3q1-.6 0-1.2L8 4.1q-1-.6-1 .6Z" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="i-pause" viewBox="0 0 24 24"><path stroke-width="3.5" d="M8 5v14m8-14v14"/></symbol>
+  </svg>
+  <a class="skip" href="#content" data-t="skip">К содержанию</a>
+  <div class="space" aria-hidden="true">
+    <div class="atmosphere"></div><div class="poster"></div>
+    <canvas id="matter"></canvas>
+    <canvas id="glyphs"></canvas>
+  </div>
+  <header class="mast">
+    <div class="wrap bar">
+      <a class="brand" href="#top" aria-label="Alter"><svg aria-hidden="true" class="i"><use href="#i-brand"></use></svg></a>
+      <nav id="nav" aria-label="Меню" data-label="nav">
+        <a href="#tools"><span data-copy="nav.tools">Инструменты</span></a>
+        <a href="#bench">Smali in Regex</a>
+        <a href="#screens"><span data-copy="nav.screens">Экраны</span></a>
+        <a href="#install"><span data-copy="nav.install">Установка</span></a>
+      </nav>
+      <div class="controls">
+        <div class="locale">
+          <button type="button" class="plain" id="language" aria-controls="languages" aria-expanded="false" aria-label="Язык" data-label="language"><svg aria-hidden="true" class="i"><use href="#i-world"></use></svg><span>RU</span><svg aria-hidden="true" class="i"><use href="#i-down"></use></svg></button>
+          <div id="languages" class="dropdown" hidden>
+            <button type="button" lang="ru" data-lang="ru">Русский <svg aria-hidden="true" class="i"><use href="#i-check"></use></svg></button>
+            <button type="button" lang="en" data-lang="en">English <svg aria-hidden="true" class="i"><use href="#i-check"></use></svg></button>
+          </div>
+        </div>
+        <button type="button" class="round" id="theme" aria-label="Светлая тема"><svg aria-hidden="true" class="i"><use href="#i-sun"></use></svg><svg aria-hidden="true" class="i"><use href="#i-moon"></use></svg></button>
+        <a class="button primary" href="https://github.com/vanth34/Alter/releases/latest/download/app-release.apk"><svg aria-hidden="true" class="i"><use href="#i-download"></use></svg><span data-t="download">Скачать APK</span></a>
+        <button type="button" class="round" id="menu" aria-label="Меню" data-label="nav" aria-controls="nav" aria-expanded="false"><svg aria-hidden="true" class="i"><use href="#i-menu"></use></svg><svg aria-hidden="true" class="i"><use href="#i-close"></use></svg></button>
+      </div>
+    </div>
+  </header>
+  <main id="content">
+    <section class="act" id="opening" aria-labelledby="title">
+      <div class="stage intro">
+        <a href="https://github.com/vanth34/Alter/releases/latest" class="release" target="_blank" rel="noopener"><span class="live"></span><span class="version">v2026.11.02</span><span class="release-name">Azoth</span><svg aria-hidden="true" class="i"><use href="#i-external"></use></svg></a>
+        <h1 id="title" aria-label="Alter"><span aria-hidden="true" style="--order:0">A</span><span aria-hidden="true" style="--order:1">l</span><span aria-hidden="true" style="--order:2">t</span><span aria-hidden="true" style="--order:3">e</span><span aria-hidden="true" style="--order:4">r</span></h1>
+        <p data-copy="hero.tagline">Современный набор инструментов для модификации APK и реверс-инжиниринга</p>
+        <button type="button" id="play"><span class="play-icon"><svg aria-hidden="true" class="i"><use href="#i-play"></use></svg></span><span data-t="play">Смотреть тур</span><small>0:46</small></button>
+      </div>
+    </section>
+    <section class="act" id="tools" aria-labelledby="tools-heading">
+      <div class="stage overview">
+        <div>
+          <p class="eyebrow" data-copy="tools.eyebrow">Инструменты</p>
+          <h2 id="tools-heading"><span data-copy="tools.h">Всё, что раньше делали на ПК</span></h2>
+          <p class="prose" data-copy="hero.lead">Alter объединяет инструменты для работы с APK в одном приложении. Он создан для мододелов и реверс-инженеров, которым нужен удобный способ анализировать, патчить и изменять программы. Всё необходимое для работы в одном месте, без лишних инструментов и сложной настройки.</p>
+          <div class="overview-links">
+            <a href="https://t.me/AlterProject" target="_blank" rel="noopener"><svg aria-hidden="true" class="i"><use href="#i-tg"></use></svg>Telegram</a>
+            <a href="#screens"><span data-copy="allScreens">Все экраны</span><svg aria-hidden="true" class="i"><use href="#i-right"></use></svg></a>
+          </div>
+        </div>
+        <div class="index">
+          <div class="picker" role="group" aria-labelledby="pick-title">
+            <h3 id="pick-title" data-copy="pick.q">Какой дампер выбрать?</h3>
+            <div class="options">
+              <button type="button" data-pick="rootless" aria-pressed="true" data-copy="pick.o1">Обычное приложение</button>
+              <button type="button" data-pick="root" aria-pressed="false" data-copy="pick.o2">Видит песочницу, есть root</button>
+              <button type="button" data-pick="il2cpp" aria-pressed="false" data-copy="pick.o3">Unity-игра</button>
+              <button type="button" data-pick="inject" aria-pressed="false" data-copy="pick.o4">Ничего не помогло</button>
+            </div>
+            <span class="visually-hidden" id="selection" aria-live="polite"></span>
+          </div>
+          <div class="directory">
+            <a href="#rootless"><small>01</small><span><strong data-copy="rootless.h">Дамп DEX без root</strong></span><svg aria-hidden="true" class="i"><use href="#i-right"></use></svg></a>
+            <a href="#root"><small>02</small><span><strong data-copy="root.h">ROOT-дамп DEX</strong></span><svg aria-hidden="true" class="i"><use href="#i-right"></use></svg></a>
+            <a href="#il2cpp"><small>03</small><span><strong data-copy="il2cpp.h">Дампер IL2CPP</strong></span><svg aria-hidden="true" class="i"><use href="#i-right"></use></svg></a>
+            <a href="#inject"><small>04</small><span><strong data-copy="inject.h">Внедрение нативных дамперов</strong></span><svg aria-hidden="true" class="i"><use href="#i-right"></use></svg></a>
+            <a href="#regex"><small>05</small><span><strong data-copy="regex.h">Менеджер регулярных выражений</strong></span><svg aria-hidden="true" class="i"><use href="#i-right"></use></svg></a>
+          </div>
+        </div>
+      </div>
+    </section>
+    <section class="act feature" data-chapter="tools" id="rootless" data-tool="rootless" aria-labelledby="rootless-heading">
+      <div class="stage spread">
+        <div class="copy">
+          <div class="eyebrow"><a href="#tools"><span data-copy="features">Инструменты</span></a> <span>01 / 05</span> <b><span data-copy="tag.noroot">Без root</span></b></div>
+          <h2 id="rootless-heading"><span data-copy="rootless.h">Дамп DEX без root</span></h2>
+          <p class="prose" data-copy="rootless.p">Извлекайте DEX из упакованных и защищённых приложений без root.</p>
+          <ul class="points">
+            <li data-copy="rootless.l1"><b>Песочница:</b> приложение запускается в песочнице BlackDex, а его DEX достаётся прямо из памяти. Исходное приложение не меняется.</li>
+            <li data-copy="rootless.l2"><b>Глубокий анпак:</b> возвращает извлечённые упаковщиком тела методов обратно в DEX, работает и на Android 12+.</li>
+            <li data-copy="rootless.l3"><b>Hook-дамп и автовызов</b> для упаковщиков, которые подгружают код позже.</li>
+            <li data-copy="rootless.l4"><b>32-битные цели</b> через отдельное приложение-помощник.</li>
+          </ul>
+          <a class="read" href="https://github.com/vanth34/Alter/blob/main/docs/ru/features/dumpers.md#дамп-dex-без-root" data-en="https://github.com/vanth34/Alter/blob/main/docs/features/dumpers.md#rootless-dex-dump" target="_blank" rel="noopener"><span data-copy="more">Подробнее</span><svg aria-hidden="true" class="i"><use href="#i-external"></use></svg></a>
+        </div>
+        <div class="portrait">
+          <button type="button" class="device" data-preview="1" aria-haspopup="dialog" aria-label="Увеличить экран" data-label="zoom">
+            <img src="assets/screens/dex-dumper.jpg" width="1080" height="2400" alt="Дамп DEX без root">
+            <span class="magnify"><svg aria-hidden="true" class="i"><use href="#i-expand"></use></svg></span>
+          </button>
+        </div>
+      </div>
+    </section>
+    <section class="act feature flip" data-chapter="tools" id="root" data-tool="root" aria-labelledby="root-heading">
+      <div class="stage spread">
+        <div class="copy">
+          <div class="eyebrow"><a href="#tools"><span data-copy="features">Инструменты</span></a> <span>02 / 05</span> <b>Root · arm64</b></div>
+          <h2 id="root-heading"><span data-copy="root.h">ROOT-дамп DEX</span></h2>
+          <p class="prose" data-copy="root.p">Если есть root, Alter перезапускает настоящее приложение и собирает все загруженные им DEX. Режим <b>God Dump</b> ищет объекты <code>DexFile</code> в памяти ART и восстанавливает скрытые DEX, которые обычный дамп не видит.</p>
+          <a class="read" href="https://github.com/vanth34/Alter/blob/main/docs/ru/features/dumpers.md#root-дамп-dex" data-en="https://github.com/vanth34/Alter/blob/main/docs/features/dumpers.md#root-dex-dump" target="_blank" rel="noopener"><span data-copy="more">Подробнее</span><svg aria-hidden="true" class="i"><use href="#i-external"></use></svg></a>
+        </div>
+        <div class="portrait">
+          <button type="button" class="device" data-preview="2" aria-haspopup="dialog" aria-label="Увеличить экран" data-label="zoom">
+            <img src="assets/screens/dex-dumper-root.jpg" width="1080" height="2400" alt="ROOT-дамп DEX">
+            <span class="magnify"><svg aria-hidden="true" class="i"><use href="#i-expand"></use></svg></span>
+          </button>
+        </div>
+      </div>
+    </section>
+    <section class="act feature" data-chapter="tools" id="il2cpp" data-tool="il2cpp" aria-labelledby="il2cpp-heading">
+      <div class="stage spread">
+        <div class="copy">
+          <div class="eyebrow"><a href="#tools"><span data-copy="features">Инструменты</span></a> <span>03 / 05</span> <b>Unity</b></div>
+          <h2 id="il2cpp-heading"><span data-copy="il2cpp.h">Дампер IL2CPP</span></h2>
+          <p class="prose" data-copy="il2cpp.p">Получайте <code>dump.cs</code> из Unity-игр с классами, полями, смещениями и адресами методов.</p>
+          <ul class="points">
+            <li data-copy="il2cpp.l1"><b>Статический режим:</b> читает <code>libil2cpp.so</code> и <code>global-metadata.dat</code> из установленной игры или файла <code>.apk</code>, <code>.apks</code>, <code>.xapk</code>, <code>.apkm</code>. Игру запускать не нужно.</li>
+            <li data-copy="il2cpp.l2"><b>Скрипты для дизассемблеров:</b> рядом с <code>dump.cs</code> сохраняются готовые скрипты для IDA Pro, Ghidra и других популярных дизассемблеров.</li>
+          </ul>
+          <a class="read" href="https://github.com/vanth34/Alter/blob/main/docs/ru/features/dumpers.md#дампер-il2cpp" data-en="https://github.com/vanth34/Alter/blob/main/docs/features/dumpers.md#il2cpp-dumper" target="_blank" rel="noopener"><span data-copy="more">Подробнее</span><svg aria-hidden="true" class="i"><use href="#i-external"></use></svg></a>
+        </div>
+        <div class="portrait">
+          <button type="button" class="device" data-preview="3" aria-haspopup="dialog" aria-label="Увеличить экран" data-label="zoom">
+            <img src="assets/screens/il2cpp-dump.jpg" width="1080" height="2400" alt="Дампер IL2CPP">
+            <span class="magnify"><svg aria-hidden="true" class="i"><use href="#i-expand"></use></svg></span>
+          </button>
+        </div>
+      </div>
+    </section>
+    <section class="act feature flip" data-chapter="tools" id="inject" data-tool="inject" aria-labelledby="inject-heading">
+      <div class="stage spread">
+        <div class="copy">
+          <div class="eyebrow"><a href="#tools"><span data-copy="features">Инструменты</span></a> <span>04 / 05</span> <b>Inject Dumper</b></div>
+          <h2 id="inject-heading"><span data-copy="inject.h">Внедрение нативных дамперов</span></h2>
+          <p class="prose" data-copy="inject.p">Alter поддерживает внедрение нативного дампера в APK одним нажатием, без ручной правки <code>smali</code> и настройки сборочного окружения. Дамп создаётся при запуске приложения.</p>
+          <ul class="points">
+            <li data-copy="inject.l1"><b>IL2CPP Dumper:</b> дампит классы, методы и поля IL2CPP из запущенного Unity-приложения.</li>
+            <li data-copy="inject.l2"><b>DEX Dumper:</b> извлекает DEX-файлы из памяти запущенного приложения.</li>
+            <li data-copy="inject.l3">Сплиты сливаются в один APK, внутрь кладутся обе ARM-архитектуры.</li>
+            <li data-copy="inject.l4">Повторная <b>подпись</b> пропатченного APK или сохранение оригинальной.</li>
+          </ul>
+          <a class="read" href="https://github.com/vanth34/Alter/blob/main/docs/ru/features/dumpers.md#внедрение-дамперов" data-en="https://github.com/vanth34/Alter/blob/main/docs/features/dumpers.md#dumper-injection" target="_blank" rel="noopener"><span data-copy="more">Подробнее</span><svg aria-hidden="true" class="i"><use href="#i-external"></use></svg></a>
+        </div>
+        <div class="sculpture" aria-hidden="true">
+          <div class="stack">
+            <div class="sheet">APK</div>
+            <div class="sheet"><svg aria-hidden="true" class="i"><use href="#i-brand"></use></svg></div>
+            <div class="sheet">DEX · IL2CPP</div>
+          </div>
+        </div>
+      </div>
+    </section>
+    <section class="act feature" data-chapter="tools" id="regex" data-tool="regex" aria-labelledby="regex-heading">
+      <div class="stage spread">
+        <div class="copy">
+          <div class="eyebrow"><a href="#tools"><span data-copy="features">Инструменты</span></a> <span>05 / 05</span> <b><span data-copy="regex.alias">Менеджер регулярок</span></b></div>
+          <h2 id="regex-heading"><span data-copy="regex.h">Менеджер регулярных выражений</span></h2>
+          <p class="prose" data-copy="regex.p">Организованная библиотека с поиском для регулярных выражений, которыми вы пользуетесь при моддинге.</p>
+          <ul class="points">
+            <li data-copy="regex.l1"><b>Свои паттерны</b> в именованных папках под задачи.</li>
+            <li data-copy="regex.l2"><b>Подсветка синтаксиса:</b> ошибки видны сразу.</li>
+            <li data-copy="regex.l3"><b>Бэкап и импорт</b> в <code>.zip</code> с <code>JSON</code>-файлами. Импорт ничего не удаляет, а только добавляет.</li>
+          </ul>
+          <a class="read" href="https://github.com/vanth34/Alter/blob/main/docs/ru/features/regex-manager.md" data-en="https://github.com/vanth34/Alter/blob/main/docs/features/regex-manager.md" target="_blank" rel="noopener"><span data-copy="more">Подробнее</span><svg aria-hidden="true" class="i"><use href="#i-external"></use></svg></a>
+        </div>
+        <div class="portrait">
+          <button type="button" class="device" data-preview="4" aria-haspopup="dialog" aria-label="Увеличить экран" data-label="zoom">
+            <img src="assets/screens/regex.jpg" width="1080" height="2400" alt="Менеджер регулярных выражений">
+            <span class="magnify"><svg aria-hidden="true" class="i"><use href="#i-expand"></use></svg></span>
+          </button>
+        </div>
+      </div>
+    </section>
+    <section class="act" data-chapter="tools" id="more" aria-labelledby="extras-title">
+      <div class="stage spread flip">
+        <div class="copy">
+          <p class="eyebrow" data-copy="moreTools">Ещё в Alter</p>
+          <h2 id="extras-title">Smali in Regex</h2>
+          <p class="prose" data-copy="s2r.p">Вставьте фрагмент smali и получите готовую регулярку, которая найдёт его и после пересборки приложения.</p>
+          <a href="#bench" class="read"><span data-copy="s2r.try">Попробовать прямо здесь</span><svg aria-hidden="true" class="i"><use href="#i-right"></use></svg></a>
+          <div class="minor">
+            <h3 data-copy="dlg.h">Генератор Alert-диалогов</h3>
+            <p class="prose" data-copy="dlg.p">Генерируйте готовый <b>Smali</b>-код alert-диалогов прямо из формы. Выберите стиль, посмотрите превью, и Alter соберёт <code>classes.dex</code> и строку вызова для вашего проекта.</p>
+            <div class="modes">Rounded <i></i> Material 3 <i></i> iOS</div>
+          </div>
+        </div>
+        <div class="portrait">
+          <button type="button" class="device" data-preview="5" aria-haspopup="dialog" aria-label="Увеличить экран" data-label="zoom">
+            <img src="assets/screens/smali-to-regex.jpg" width="1080" height="2400" alt="Smali in Regex">
+            <span class="magnify"><svg aria-hidden="true" class="i"><use href="#i-expand"></use></svg></span>
+          </button>
+        </div>
+      </div>
+    </section>
+    <section class="act" id="bench" aria-labelledby="bench-heading">
+      <div class="stage lab">
+      <div class="section-head">
+        <div>
+          <p class="eyebrow" data-copy="bench.eyebrow">Живое демо</p>
+          <h2 id="bench-heading">Smali <span class="accent">→</span> Regex</h2>
+          <p data-copy="bench.sub">Те же правила конвертации, что и в приложении. Меняйте smali, и паттерн обновится сразу. Ниже он проверяется на том же коде после пересборки.</p>
+        </div>
+      </div>
+      <div class="editor">
+        <div class="pane">
+          <div class="pane-head"><label for="smali"><svg aria-hidden="true" class="i"><use href="#i-terminal"></use></svg>Smali</label>
+            <button type="button" id="reset" class="text-btn"><svg aria-hidden="true" class="i"><use href="#i-reset"></use></svg><span data-t="reset">Пример</span></button>
+          </div>
+          <textarea id="smali" spellcheck="false" autocapitalize="off" autocomplete="off" maxlength="8000" rows="7"></textarea>
+        </div>
+        <div class="pane">
+          <div class="pane-head"><span><svg aria-hidden="true" class="i"><use href="#i-regex"></use></svg>Regex</span>
+            <button type="button" id="copy-rx" class="text-btn"><svg aria-hidden="true" class="i"><use href="#i-copy"></use></svg><span data-t="copy">Копировать</span></button>
+          </div>
+          <pre id="rx" aria-label="Regex" tabindex="0"></pre>
+        </div>
+        <details class="proof">
+          <summary><span class="status" role="status"><svg aria-hidden="true" class="i"><use href="#i-check"></use></svg><span id="proof-label"></span></span><span class="verify" data-t="test">Сравнение фрагментов</span><svg aria-hidden="true" class="i"><use href="#i-down"></use></svg></summary>
+          <div class="comparison">
+            <pre id="rebuilt" tabindex="0"></pre>
+            <p data-t="compare">Здесь изменены номера регистров и имена меток. Цветом выделены части строки, которые учитывает шаблон.</p>
+          </div>
+        </details>
+      </div>
+      </div>
+    </section>
+    <section class="act" id="screens" aria-labelledby="gallery-heading">
+      <div class="stage exhibit">
+        <div class="exhibit-list">
+          <p class="eyebrow" data-copy="screens.eyebrow">Экраны</p>
+          <h2 id="gallery-heading"><span data-copy="screens.h">Один минималистичный интерфейс на Material 3</span></h2>
+          <div class="look">
+            <ul><li data-copy="look.l1">Material 3 и динамические цвета Monet, светлая и тёмная темы.</li><li data-copy="look.l2">Плавающая панель с эффектом Liquid Glass, качество которого подстраивается под устройство.</li><li data-copy="look.l3">Интерфейс переведён на многие языки.</li><li data-copy="look.l4">Встроенная проверка обновлений.</li></ul>
+          </div>
+          <div class="choices" role="group" data-label="screens" aria-label="Интерфейс">
+            <button type="button" data-shot="0" aria-pressed="true"><small>01</small><span data-t="shot0">Главная</span><svg aria-hidden="true" class="i"><use href="#i-right"></use></svg></button>
+            <button type="button" data-shot="1" aria-pressed="false"><small>02</small><span data-t="shot1">Дамп DEX без root</span><svg aria-hidden="true" class="i"><use href="#i-right"></use></svg></button>
+            <button type="button" data-shot="2" aria-pressed="false"><small>03</small><span data-t="shot2">ROOT-дамп DEX</span><svg aria-hidden="true" class="i"><use href="#i-right"></use></svg></button>
+            <button type="button" data-shot="3" aria-pressed="false"><small>04</small><span data-t="shot3">Дампер IL2CPP</span><svg aria-hidden="true" class="i"><use href="#i-right"></use></svg></button>
+            <button type="button" data-shot="4" aria-pressed="false"><small>05</small><span data-t="shot4">Менеджер регулярных выражений</span><svg aria-hidden="true" class="i"><use href="#i-right"></use></svg></button>
+            <button type="button" data-shot="5" aria-pressed="false"><small>06</small><span data-t="shot5">Smali in Regex</span><svg aria-hidden="true" class="i"><use href="#i-right"></use></svg></button>
+          </div>
+        </div>
+        <div class="view">
+          <button type="button" class="phone" aria-haspopup="dialog" aria-label="Увеличить экран" data-label="zoom">
+            <span class="screen">
+              <img src="assets/screens/home.jpg" width="1080" height="2400" fetchpriority="low" alt="Главная" class="show">
+              <img src="assets/screens/dex-dumper.jpg" width="1080" height="2400" fetchpriority="low" alt="Дамп DEX без root" >
+              <img src="assets/screens/dex-dumper-root.jpg" width="1080" height="2400" fetchpriority="low" alt="ROOT-дамп DEX" >
+              <img src="assets/screens/il2cpp-dump.jpg" width="1080" height="2400" fetchpriority="low" alt="Дампер IL2CPP" >
+              <img src="assets/screens/regex.jpg" width="1080" height="2400" fetchpriority="low" alt="Менеджер регулярных выражений" >
+              <img src="assets/screens/smali-to-regex.jpg" width="1080" height="2400" fetchpriority="low" alt="Smali in Regex" >
+            </span>
+          </button>
+          <div class="paging">
+            <button type="button" class="round" data-step="-1" aria-label="Назад" data-label="prev"><svg aria-hidden="true" class="i"><use href="#i-left"></use></svg></button>
+            <button type="button" id="shot-label" data-label="zoom" aria-label="Увеличить экран"><span></span><svg aria-hidden="true" class="i"><use href="#i-expand"></use></svg></button>
+            <button type="button" class="round" data-step="1" aria-label="Вперёд" data-label="next"><svg aria-hidden="true" class="i"><use href="#i-right"></use></svg></button>
+          </div>
+        </div>
+      </div>
+    </section>
+    <section class="act" id="install" aria-labelledby="install-heading">
+      <div class="stage end">
+        <span class="final-mark" aria-hidden="true"><svg class="i"><use href="#i-brand"></use></svg></span>
+        <h2 id="install-heading" data-copy="end.title">Больше возможностей <em>в Alter</em></h2>
+        <p class="end-note" data-copy="end.note">Здесь показана лишь часть инструментов. Весь набор — в приложении.</p>
+        <ul class="facts">
+          <li><svg aria-hidden="true" class="i"><use href="#i-android"></use></svg>Android 8.0+</li>
+          <li><svg aria-hidden="true" class="i"><use href="#i-cpu"></use></svg>ARM</li>
+          <li><svg aria-hidden="true" class="i"><use href="#i-shield"></use></svg><span data-t="root">Root не обязателен</span></li>
+        </ul>
+        <div class="actions">
+          <a class="button primary" href="https://github.com/vanth34/Alter/releases/latest/download/app-release.apk"><svg aria-hidden="true" class="i"><use href="#i-download"></use></svg><span data-t="download">Скачать APK</span></a>
+          <a class="button secondary" href="https://t.me/AlterProject" target="_blank" rel="noopener"><svg aria-hidden="true" class="i"><use href="#i-tg"></use></svg>Telegram</a>
+        </div>
+        <div class="last-links">
+          <a href="https://github.com/vanth34/Alter/releases/latest" target="_blank" rel="noopener"><span data-copy="end.news">Что нового</span><svg aria-hidden="true" class="i"><use href="#i-external"></use></svg></a>
+          <a href="#steps" class="guide"><span data-t="faqLink">Установка и вопросы</span><svg aria-hidden="true" class="i"><use href="#i-down"></use></svg></a>
+          <a href="https://github.com/vanth34/Alter" target="_blank" rel="noopener">GitHub <svg aria-hidden="true" class="i"><use href="#i-external"></use></svg></a>
+        </div>
+      </div>
+    </section>
+  </main>
+  <div class="appendix">
+    <section class="wrap setup" id="steps" aria-labelledby="steps-title">
+      <div>
+        <p class="eyebrow" data-copy="inst.eyebrow">Установка</p>
+        <h2 id="steps-title"><span data-copy="inst.h">Три шага, без ПК</span></h2>
+        <p class="requirements">Android 8.0+ · API 26 · ARM</p>
+        <span id="downloads" hidden></span>
+      </div>
+      <div>
+        <ol class="steps"><li><span data-copy="inst.s1">Нажмите <b>Скачать APK</b> вверху: кнопка всегда отдаёт последнюю версию.</span></li><li><span data-copy="inst.s2">Откройте скачанный <code>app-release.apk</code>.</span></li><li><span data-copy="inst.s3">Разрешите установку из браузера или файлового менеджера, если Android спросит.</span></li></ol>
+        <p class="notes" data-copy="inst.notes">Все версии и списки изменений доступны на странице <a href="https://github.com/vanth34/Alter/releases" target="_blank" rel="noopener">Releases</a>, а установленный Alter сам сообщит об обновлении.</p>
+      </div>
+    </section>
+    <section class="section wrap faq" aria-labelledby="faq-heading">
+      <h2 id="faq-heading" data-t="faq">Частые вопросы</h2>
+      <div>
+        <details><summary><span data-t="q1">На каких устройствах работает Alter?</span><svg aria-hidden="true" class="i"><use href="#i-plus"></use></svg></summary><p data-t="a1">На устройствах с Android 8.0 (API 26) и новее с процессором ARM. Поддерживаются arm64-v8a и armeabi-v7a.</p></details>
+        <details><summary><span data-t="q2">Нужен ли root?</span><svg aria-hidden="true" class="i"><use href="#i-plus"></use></svg></summary><p data-t="a2">Для установки и большинства инструментов root не нужен. Исключение — ROOT-дамп DEX для ARM64.</p></details>
+        <details><summary><span data-t="q3">Как обновить приложение?</span><svg aria-hidden="true" class="i"><use href="#i-plus"></use></svg></summary><p data-t="a3">Alter проверяет наличие обновлений в самом приложении. Вы также можете скачать новую версию с этой страницы и установить её поверх текущей.</p></details>
+        <details><summary><span data-t="q4">Как перенести коллекцию Regex?</span><svg aria-hidden="true" class="i"><use href="#i-plus"></use></svg></summary><p data-t="a4">Создайте резервную копию коллекции в настройках, перенесите ZIP-архив на новое устройство и импортируйте его в Alter.</p></details>
+      </div>
+    </section>
+    <section class="wrap sources" id="credits" aria-labelledby="credits-heading">
+      <p class="eyebrow" data-copy="cr.eyebrow">Используемые компоненты</p>
+      <h2 id="credits-heading"><span data-copy="cr.h">На плечах open source</span></h2>
+      <div class="credits">
+            <a href="https://github.com/CodingGay/BlackDex" target="_blank" rel="noopener"><b>BlackDex</b><span>CodingGay · Apache-2.0</span></a>
+            <a href="https://github.com/jmpews/Dobby" target="_blank" rel="noopener"><b>Dobby</b><span>jmpews · Apache-2.0</span></a>
+            <a href="https://github.com/iqiyi/xHook" target="_blank" rel="noopener"><b>xHook</b><span>iQIYI · MIT</span></a>
+            <a href="https://github.com/tiann/FreeReflection" target="_blank" rel="noopener"><b>FreeReflection</b><span>tiann · MIT</span></a>
+            <a href="https://github.com/muhammadrizwan87/il2cppdumper" target="_blank" rel="noopener"><b>il2cppdumper</b><span>MuhammadRizwan · MIT</span></a>
+            <a href="https://github.com/muhammadrizwan87/dexdumper" target="_blank" rel="noopener"><b>dexdumper</b><span>MuhammadRizwan · MIT</span></a>
+            <a href="https://github.com/topjohnwu/libsu" target="_blank" rel="noopener"><b>libsu</b><span>topjohnwu · Apache-2.0</span></a>
+            <a href="https://github.com/REAndroid/ARSCLib" target="_blank" rel="noopener"><b>ARSCLib</b><span>REAndroid · Apache-2.0</span></a>
+            <a href="https://android.googlesource.com/platform/tools/apksig" target="_blank" rel="noopener"><b>apksig</b><span>AOSP · Apache-2.0</span></a>
+            <a href="https://github.com/google/smali" target="_blank" rel="noopener"><b>smali</b><span>Google · BSD-3-Clause</span></a>
+            <a href="https://github.com/QWEA0/liquidglass" target="_blank" rel="noopener"><b>liquidglass</b><span>pandadog · MIT</span></a>
+            <a href="assets/fonts/onest-LICENSE.txt"><b>Onest</b><span>SIL OFL 1.1</span></a>
+            <a href="assets/fonts/jetbrainsmono-LICENSE.txt"><b>JetBrains Mono</b><span>SIL OFL 1.1</span></a>
+          </div>
+    </section>
+  <footer>
+    <div class="wrap">
+      <div class="foot">
+        <a href="https://github.com/vanth34/Alter">GitHub</a>
+        <a href="https://t.me/AlterProject"><span data-copy="foot.channel">Канал проекта</span></a>
+        <a href="https://t.me/revexlab"><span data-copy="foot.dev">Разработчик: RevEx</span></a>
+        <a href="https://github.com/vanth34/Alter/blob/main/docs/ru/FAQ.md" id="docs" data-t="docs">Документация</a>
+        <a href="https://github.com/vanth34/Alter/blob/main/LICENSE" data-t="license">Лицензия</a>
+      </div>
+      <div class="legal">
+        <p data-copy="foot.disc">Alter предназначен для исследований безопасности, обучения и модификации приложений, которыми вы владеете или которые вправе изменять. Вы несёте полную ответственность за использование инструмента и за соблюдение применимых законов и условий третьих сторон.</p>
+        <a href="https://t.me/revexlab"><span data-copy="foot.copy">© 2026 Alter · Разработано RevEx</span></a>
+      </div>
+    </div>
+  </footer>
+  </div>
+  <div class="controller">
+    <div class="soundtrack">
+      <button type="button" id="sound" aria-pressed="false" aria-label="Звук" data-label="sound"><span class="meter" aria-hidden="true"><i style="--h:7px;--delay:-0s"></i><i style="--h:14px;--delay:-0.32s"></i><i style="--h:9px;--delay:-0.64s"></i><i style="--h:20px;--delay:-0.96s"></i><i style="--h:13px;--delay:-1.28s"></i><i style="--h:7px;--delay:-1.6s"></i><i style="--h:17px;--delay:-1.92s"></i><i style="--h:10px;--delay:-2.24s"></i><i style="--h:5px;--delay:-2.56s"></i></span><span class="sound-label" data-t="silent">Звук выкл.</span></button>
+      <button type="button" id="freeze" class="round" aria-pressed="false" data-label="freeze" aria-label="Пауза анимации"><svg aria-hidden="true" class="i"><use href="#i-pause"></use></svg><svg aria-hidden="true" class="i"><use href="#i-play"></use></svg></button>
+    </div>
+    <button type="button" id="advance"><span data-t="nextChapter">Листайте вниз</span><svg aria-hidden="true" class="i"><use href="#i-down"></use></svg></button>
+    <button type="button" id="stop" hidden><svg aria-hidden="true" class="i"><use href="#i-pause"></use></svg><span data-t="stop">Остановить тур</span><span id="seconds"></span></button>
+    <nav class="chapters" aria-label="Сцены" data-label="chapters">
+      <span class="count">01</span>
+      <a href="#opening" data-label="intro" aria-label="Начало"><i></i></a>
+      <a href="#tools" data-label="tools" aria-label="Инструменты"><i></i></a>
+      <a href="#bench" data-label="demo" aria-label="Smali in Regex"><i></i></a>
+      <a href="#screens" data-label="screens" aria-label="Экраны"><i></i></a>
+      <a href="#install" data-label="install" aria-label="Установка"><i></i></a>
+      <span>05</span>
+    </nav>
+  </div>
+  <dialog id="viewer" aria-labelledby="viewer-label">
+    <div class="viewer-head"><span id="viewer-label" aria-live="polite"></span><button type="button" class="round" data-close data-label="close" aria-label="Закрыть"><svg aria-hidden="true" class="i"><use href="#i-close"></use></svg></button></div>
+    <div class="viewer-content">
+      <button type="button" class="round" data-move="-1" data-label="prev" aria-label="Назад"><svg aria-hidden="true" class="i"><use href="#i-left"></use></svg></button>
+      <img width="1080" height="2400" alt="">
+      <button type="button" class="round" data-move="1" data-label="next" aria-label="Вперёд"><svg aria-hidden="true" class="i"><use href="#i-right"></use></svg></button>
+    </div>
+  </dialog>
+  <div class="toast" role="status"></div>
+</body>
+</html>
